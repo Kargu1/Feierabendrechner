@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Feierabendrechner</title>
+
+  <!-- PWA Meta -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Feierabendrechner">
+  <link rel="apple-touch-icon" href="icon.png">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 400px;
+      margin: auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input, button {
+      padding: 8px;
+      margin: 8px 0;
+      width: 100%;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #007BFF;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Feierabendrechner</h2>
+    <label>Kommen (Uhrzeit):</label>
+    <input type="time" id="kommen">
+
+    <label>Pause (in Minuten):</label>
+    <input type="number" id="pause" placeholder="z.B. 30">
+
+    <label>Sollstunden (Industrie-Stunden, z.B. 7.5):</label>
+    <input type="number" step="0.1" id="soll" placeholder="z.B. 8.0">
+
+    <button onclick="berechnen()">Feierabend berechnen</button>
+
+    <div class="result" id="ergebnis"></div>
+  </div>
+
+  <script>
+    function berechnen() {
+      let kommen = document.getElementById("kommen").value;
+      let pause = parseInt(document.getElementById("pause").value) || 0;
+      let soll = parseFloat(document.getElementById("soll").value);
+
+      if (!kommen || isNaN(soll)) {
+        document.getElementById("ergebnis").innerText = "Bitte alle Felder ausfüllen!";
+        return;
+      }
+
+      let [stunden, minuten] = kommen.split(":").map(Number);
+      let startMinuten = stunden * 60 + minuten;
+
+      let sollMinuten = Math.round(soll * 60);
+
+      let feierabend = startMinuten + sollMinuten + pause;
+
+      let feierStunden = Math.floor(feierabend / 60) % 24;
+      let feierMinuten = feierabend % 60;
+
+      let feierText =
+        String(feierStunden).padStart(2, "0") + ":" +
+        String(feierMinuten).padStart(2, "0");
+
+      document.getElementById("ergebnis").innerText =
+        "Feierabend um: " + feierText + " Uhr";
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
